@@ -1,0 +1,20 @@
+# Environment variables
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Pytest cache
+.pytest_cache/
+
+# Logs
+logs/
+
+# Generated reports
+reports/
+results/
+
+# Virtual environment
+venv/
+.venv/

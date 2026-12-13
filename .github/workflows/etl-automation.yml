@@ -1,0 +1,63 @@
+
+name: ETL Automation Tests
+
+# Trigger workflow
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+jobs:
+  etl-testing:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # Step 1: Checkout repository
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # Step 2: Setup Python
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      # Step 3: Install dependencies
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # Step 4: Configure environment variables
+      - name: Configure Databricks Credentials
+        run: |
+          echo "SOURCE_ACCESS_TOKEN=${{ secrets.SOURCE_ACCESS_TOKEN }}" >> $GITHUB_ENV
+          echo "SOURCE_SERVER_HOSTNAME=${{ secrets.SOURCE_SERVER_HOSTNAME }}" >> $GITHUB_ENV
+          echo "SOURCE_HTTP_PATH=${{ secrets.SOURCE_HTTP_PATH }}" >> $GITHUB_ENV
+          echo "TARGET_ACCESS_TOKEN=${{ secrets.TARGET_ACCESS_TOKEN }}" >> $GITHUB_ENV
+          echo "TARGET_SERVER_HOSTNAME=${{ secrets.TARGET_SERVER_HOSTNAME }}" >> $GITHUB_ENV
+          echo "TARGET_HTTP_PATH=${{ secrets.TARGET_HTTP_PATH }}" >> $GITHUB_ENV
+
+      # Step 5: Execute Pytest
+      - name: Run ETL Automation Tests
+        run: |
+          pytest -c pytest_config/pytest.ini
+
+      # Step 6: Upload test results
+      - name: Upload Test Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ETL-Test-Results
+          path: |
+            results/
+            reports/
+            logs/

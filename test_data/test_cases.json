@@ -1,0 +1,11 @@
+
+{
+  "record_count": {
+    "source_count": "SELECT COUNT(*) AS TOTAL_CNT FROM (SELECT SUPPLIER_ID, ROW_NUMBER() OVER (PARTITION BY SUPPLIER_ID ORDER BY SUPPLIER_ID) AS RN FROM gordon_raw.raw_supplier.raw_supplier_data) A WHERE RN = 1",
+    "target_count": "SELECT COUNT(*) AS TOTAL_CNT FROM gordon_cleansed.silver.silver_supplier_data"
+  },
+  "duplicate_check": {
+    "source_duplicates": "SELECT SUPPLIER_ID, COUNT(*) AS DUPLICATE_COUNT FROM gordon_raw.raw_supplier.raw_supplier_data GROUP BY SUPPLIER_ID HAVING COUNT(*) > 1",
+    "target_duplicates": "SELECT SUPPLIER_ID, COUNT(*) AS DUPLICATE_COUNT FROM gordon_cleansed.silver.silver_supplier_data GROUP BY SUPPLIER_ID HAVING COUNT(*) > 1"
+  }
+}
