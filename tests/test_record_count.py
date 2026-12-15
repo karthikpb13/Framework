@@ -288,8 +288,7 @@ def test_record_count_store_raw_silver(source_engine, target_engine):
             e
         )
         raise
-
-pytest.mark.record_count
+@pytest.mark.record_count
 def test_record_count_product_raw_silver(source_engine, target_engine):
     logger.info("Starting record count validation between Product Raw and Silver")
 

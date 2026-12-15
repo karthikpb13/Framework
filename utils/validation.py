@@ -3,32 +3,25 @@ import pandas as pd
 
 from utils.test_data_reader import get_test_queries
 
-
 queries = get_test_queries()
 
 
 # Record Count Validation Functions
 
-
 def source_count(source_engine, query):
-    df = pd.read_sql(query, source_engine)
+    df = pd.read_sql_query(query, source_engine)
     return int(df.iat[0, 0])
 
 
 def target_count(target_engine, query):
-    df = pd.read_sql(query, target_engine)
+    df = pd.read_sql_query(query, target_engine)
     return int(df.iat[0, 0])
 
 
 # Duplicate Validation Functions
 
-
 def target_duplicates(target_engine, query):
-    df = pd.read_sql(
-        query,
-        target_engine
-    )
-
+    df = pd.read_sql_query(query, target_engine)
     return df
 
 
@@ -44,17 +37,10 @@ def compare_column_data(
     target_column
 ):
 
-    source_df = pd.read_sql(
-        source_query,
-        source_engine
-    )
+    source_df = pd.read_sql_query(source_query, source_engine)
 
-    target_df = pd.read_sql(
-        target_query,
-        target_engine
-    )
+    target_df = pd.read_sql_query(target_query, target_engine)
 
-    # Merge source and target using common key
     comparison_df = pd.merge(
         source_df,
         target_df,
@@ -64,7 +50,6 @@ def compare_column_data(
         indicator=True
     )
 
-    # Identify mismatched records
     failed_records = comparison_df[
         (comparison_df["_merge"] != "both") |
         (
