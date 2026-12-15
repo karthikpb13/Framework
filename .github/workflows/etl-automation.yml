@@ -84,7 +84,35 @@ jobs:
 
 
       # --------------------------------------------------
-      # STEP 6: RUN ETL AUTOMATION TESTS
+      # STEP 6: VERIFY FIXTURE DISCOVERY
+      # --------------------------------------------------
+      - name: Verify Fixture Discovery
+        run: |
+          echo "=================================="
+          echo "CURRENT WORKING DIRECTORY"
+          pwd
+
+          echo "=================================="
+          echo "PROJECT FILES"
+          ls -la
+
+          echo "=================================="
+          echo "ALL CONFTEST FILES"
+          find . -name "conftest.py" -print
+
+          echo "=================================="
+          echo "ROOT CONFTEST.PY CONTENT"
+          cat conftest.py
+
+          echo "=================================="
+          echo "CUSTOM FIXTURE DISCOVERY"
+          python -m pytest --fixtures \
+            -c pytest_config/pytest.ini \
+            --rootdir=. | grep -E "source_engine|target_engine"
+
+
+      # --------------------------------------------------
+      # STEP 7: RUN ETL AUTOMATION TESTS
       # --------------------------------------------------
       - name: Run ETL Automation Tests
 
@@ -106,7 +134,7 @@ jobs:
 
 
       # --------------------------------------------------
-      # STEP 7: UPLOAD TEST REPORTS
+      # STEP 8: UPLOAD TEST REPORTS
       # --------------------------------------------------
       - name: Upload Test Reports
         if: always()
