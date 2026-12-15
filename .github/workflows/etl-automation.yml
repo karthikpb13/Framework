@@ -1,4 +1,3 @@
-
 name: ETL Automation Tests
 
 # --------------------------------------------------
@@ -75,7 +74,7 @@ jobs:
       - name: Debug PyTest Fixture Discovery
         run: |
           echo "Checking conftest.py contents:"
-          cat conftest.py
+          cat tests/conftest.py
 
           echo "Checking available PyTest fixtures:"
           python -m pytest --fixtures \
@@ -101,8 +100,8 @@ jobs:
           find . -name "conftest.py" -print
 
           echo "=================================="
-          echo "ROOT CONFTEST.PY CONTENT"
-          cat conftest.py
+          echo "TESTS CONFTEST.PY CONTENT"
+          cat tests/conftest.py
 
           echo "=================================="
           echo "CUSTOM FIXTURE DISCOVERY"

@@ -3,7 +3,6 @@ from logging import info
 
 import pytest
 
-from conftest import target_engine
 from utils.validation import target_duplicates
 from utils.logger import get_logger
 from utils.excel_report import generate_excel_report
