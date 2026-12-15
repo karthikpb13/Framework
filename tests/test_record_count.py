@@ -1,6 +1,6 @@
 import pytest
 
-from conftest import target_engine
+
 from utils.validation import source_count, target_count
 from utils.logger import get_logger
 from utils.excel_report import generate_excel_report
