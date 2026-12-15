@@ -6,3 +6,4 @@ databricks-sql-connector
 databricks-sqlalchemy
 python-dotenv
 openpyxl
+sqlglot
