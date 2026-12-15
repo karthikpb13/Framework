@@ -10,49 +10,20 @@ queries = get_test_queries()
 # Record Count Validation Functions
 
 
-def source_count(source_engine):
-
-    query = queries["record_count"]["source_count"]
-
-    df = pd.read_sql(
-        query,
-        source_engine
-    )
-
-    return df.iloc[0, 0]
+def source_count(source_engine, query):
+    df = pd.read_sql(query, source_engine)
+    return int(df.iat[0, 0])
 
 
-
-def target_count(target_engine):
-
-    query = queries["record_count"]["target_count"]
-
-    df = pd.read_sql(
-        query,
-        target_engine
-    )
-
-    return df.iloc[0, 0]
+def target_count(target_engine, query):
+    df = pd.read_sql(query, target_engine)
+    return int(df.iat[0, 0])
 
 
 # Duplicate Validation Functions
 
-def source_duplicates(source_engine):
 
-    query = queries["duplicate_check"]["source_duplicates"]
-
-    df = pd.read_sql(
-        query,
-        source_engine
-    )
-
-    return df
-
-
-def target_duplicates(target_engine):
-
-    query = queries["duplicate_check"]["target_duplicates"]
-
+def target_duplicates(target_engine, query):
     df = pd.read_sql(
         query,
         target_engine
