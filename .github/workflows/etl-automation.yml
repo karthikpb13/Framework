@@ -30,6 +30,14 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Debug PyTest Fixture Discovery
+        run: |
+          pwd
+          ls -la
+          find . -name "conftest.py"
+          cat conftest.py
+          python -m pytest --fixtures -c pytest_config/pytest.ini
+
       - name: Run ETL Automation Tests
         env:
           SOURCE_ACCESS_TOKEN: ${{ secrets.SOURCE_ACCESS_TOKEN }}
