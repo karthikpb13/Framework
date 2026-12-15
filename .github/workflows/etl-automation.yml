@@ -1,6 +1,9 @@
 
 name: ETL Automation Tests
 
+# --------------------------------------------------
+# 1. WORKFLOW TRIGGERS
+# --------------------------------------------------
 on:
   push:
     branches:
@@ -12,49 +15,111 @@ on:
 
   workflow_dispatch:
 
+
+# --------------------------------------------------
+# 2. JOB CONFIGURATION
+# --------------------------------------------------
 jobs:
   etl-testing:
+
+    # GitHub-hosted Ubuntu environment
     runs-on: ubuntu-latest
 
     steps:
+
+      # --------------------------------------------------
+      # STEP 1: CHECKOUT REPOSITORY
+      # --------------------------------------------------
       - name: Checkout Code
         uses: actions/checkout@v4
 
+
+      # --------------------------------------------------
+      # STEP 2: SETUP PYTHON
+      # --------------------------------------------------
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+          cache: 'pip'
+          cache-dependency-path: requirements.txt
 
+
+      # --------------------------------------------------
+      # STEP 3: INSTALL DEPENDENCIES
+      # --------------------------------------------------
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+
+      # --------------------------------------------------
+      # STEP 4: VERIFY PROJECT STRUCTURE
+      # --------------------------------------------------
+      - name: Verify Project Structure
+        run: |
+          echo "Current Working Directory:"
+          pwd
+
+          echo "Project Files:"
+          ls -la
+
+          echo "Finding conftest.py:"
+          find . -name "conftest.py"
+
+
+      # --------------------------------------------------
+      # STEP 5: DEBUG PYTEST FIXTURE DISCOVERY
+      # --------------------------------------------------
       - name: Debug PyTest Fixture Discovery
         run: |
-          pwd
-          ls -la
-          find . -name "conftest.py"
+          echo "Checking conftest.py contents:"
           cat conftest.py
-          python -m pytest --fixtures -c pytest_config/pytest.ini
 
+          echo "Checking available PyTest fixtures:"
+          python -m pytest --fixtures \
+            -c pytest_config/pytest.ini \
+            --rootdir=.
+
+
+      # --------------------------------------------------
+      # STEP 6: RUN ETL AUTOMATION TESTS
+      # --------------------------------------------------
       - name: Run ETL Automation Tests
+
         env:
           SOURCE_ACCESS_TOKEN: ${{ secrets.SOURCE_ACCESS_TOKEN }}
           SOURCE_SERVER_HOSTNAME: ${{ secrets.SOURCE_SERVER_HOSTNAME }}
           SOURCE_HTTP_PATH: ${{ secrets.SOURCE_HTTP_PATH }}
+
           TARGET_ACCESS_TOKEN: ${{ secrets.TARGET_ACCESS_TOKEN }}
           TARGET_SERVER_HOSTNAME: ${{ secrets.TARGET_SERVER_HOSTNAME }}
           TARGET_HTTP_PATH: ${{ secrets.TARGET_HTTP_PATH }}
-        run: |
-          python -m pytest -c pytest_config/pytest.ini --rootdir=. tests/ -v
 
+        run: |
+          python -m pytest \
+            -c pytest_config/pytest.ini \
+            --rootdir=. \
+            tests/ \
+            -v
+
+
+      # --------------------------------------------------
+      # STEP 7: UPLOAD TEST REPORTS
+      # --------------------------------------------------
       - name: Upload Test Reports
         if: always()
+
         uses: actions/upload-artifact@v4
+
         with:
           name: ETL-Test-Reports
+
           path: |
             reports/
             logs/
+
           if-no-files-found: warn
+
+          retention-days: 30
