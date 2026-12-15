@@ -7,3 +7,4 @@ databricks-sqlalchemy
 python-dotenv
 openpyxl
 sqlglot
+pytest-html
