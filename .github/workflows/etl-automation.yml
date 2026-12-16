@@ -123,6 +123,8 @@ jobs:
       # STEP 8: RUN ETL AUTOMATION TESTS
       # --------------------------------------------------
       - name: Run ETL Automation Tests
+        id: pytest
+        continue-on-error: true
 
         env:
           SOURCE_ACCESS_TOKEN: ${{ secrets.SOURCE_ACCESS_TOKEN }}
@@ -210,3 +212,13 @@ jobs:
             ETL Automation Pipeline
 
           attachments: reports/test_result.html
+
+
+      # --------------------------------------------------
+      # STEP 12: FINAL TEST STATUS
+      # --------------------------------------------------
+      - name: Final Test Status
+        if: always() && steps.pytest.outcome == 'failure'
+        run: |
+          echo "ETL Automation Tests Failed."
+          exit 1
