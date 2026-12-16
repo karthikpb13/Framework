@@ -1,3 +1,4 @@
+
 name: ETL Automation Tests
 
 # --------------------------------------------------
@@ -21,7 +22,6 @@ on:
 jobs:
   etl-testing:
 
-    # GitHub-hosted Ubuntu environment
     runs-on: ubuntu-latest
 
     steps:
@@ -54,7 +54,16 @@ jobs:
 
 
       # --------------------------------------------------
-      # STEP 4: VERIFY PROJECT STRUCTURE
+      # STEP 4: CREATE REPORT AND LOG DIRECTORIES
+      # --------------------------------------------------
+      - name: Create Report Directories
+        run: |
+          mkdir -p reports
+          mkdir -p logs
+
+
+      # --------------------------------------------------
+      # STEP 5: VERIFY PROJECT STRUCTURE
       # --------------------------------------------------
       - name: Verify Project Structure
         run: |
@@ -69,7 +78,7 @@ jobs:
 
 
       # --------------------------------------------------
-      # STEP 5: DEBUG PYTEST FIXTURE DISCOVERY
+      # STEP 6: DEBUG PYTEST FIXTURE DISCOVERY
       # --------------------------------------------------
       - name: Debug PyTest Fixture Discovery
         run: |
@@ -83,7 +92,7 @@ jobs:
 
 
       # --------------------------------------------------
-      # STEP 6: VERIFY FIXTURE DISCOVERY
+      # STEP 7: VERIFY FIXTURE DISCOVERY
       # --------------------------------------------------
       - name: Verify Fixture Discovery
         run: |
@@ -111,7 +120,7 @@ jobs:
 
 
       # --------------------------------------------------
-      # STEP 7: RUN ETL AUTOMATION TESTS
+      # STEP 8: RUN ETL AUTOMATION TESTS
       # --------------------------------------------------
       - name: Run ETL Automation Tests
 
@@ -133,11 +142,24 @@ jobs:
 
 
       # --------------------------------------------------
-      # STEP 8: UPLOAD TEST REPORTS
+      # STEP 9: VERIFY HTML REPORT
+      # --------------------------------------------------
+      - name: Verify HTML Test Report
+        if: always() && !cancelled()
+        run: |
+          if [ -f reports/test_result.html ]; then
+            echo "HTML report generated successfully."
+            ls -lh reports/test_result.html
+          else
+            echo "WARNING: HTML report was not generated."
+          fi
+
+
+      # --------------------------------------------------
+      # STEP 10: UPLOAD TEST REPORTS
       # --------------------------------------------------
       - name: Upload Test Reports
-        if: always()
-
+        if: always() && !cancelled()
         uses: actions/upload-artifact@v4
 
         with:
@@ -150,3 +172,41 @@ jobs:
           if-no-files-found: warn
 
           retention-days: 30
+
+
+      # --------------------------------------------------
+      # STEP 11: SEND TEST REPORT THROUGH EMAIL
+      # --------------------------------------------------
+      - name: Send ETL Test Report via Email
+        if: always() && !cancelled() && hashFiles('reports/test_result.html') != ''
+
+        uses: dawidd6/action-send-mail@v3
+
+        with:
+          server_address: smtp.gmail.com
+
+          server_port: 465
+
+          secure: true
+
+          username: ${{ secrets.SMTP_USERNAME }}
+
+          password: ${{ secrets.SMTP_PASSWORD }}
+
+          subject: ETL Automation Test Execution Report
+
+          to: karthik.bhadange@gmail.com
+
+          from: ETL Automation <karthik13pb@gmail.com>
+
+          body: |
+            Hi,
+
+            The ETL Automation Test Execution has completed.
+
+            Please find the attached HTML test execution report.
+
+            Regards,
+            ETL Automation Pipeline
+
+          attachments: reports/test_result.html
